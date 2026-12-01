@@ -1,0 +1,22 @@
+# Python 3.10-3.12 required (CBFKit does not support 3.13+). The team uses 3.11.
+#   conda create -n safe-manip python=3.11 -y && conda activate safe-manip
+#   pip install -r requirements.txt
+#   pip install -e .
+
+# Control toolbox: not on PyPI, so pinned to a commit on main (CBFKit 0.3.0).
+# Brings in jax, jaxopt, scipy, matplotlib, pyyaml. The [casadi] extra adds
+# CasADi + IPOPT for the nonlinear MPC.
+cbfkit[casadi] @ git+https://github.com/bardhh/cbfkit.git@29f887f
+
+# Simulation
+pybullet>=3.2.6
+
+# Numerics / plotting / configs (cbfkit also pulls most of these in)
+numpy
+pandas
+matplotlib>=3.8
+pyyaml>=6.0
+
+# Development
+pytest>=8.0
+jupyter

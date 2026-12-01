@@ -1,0 +1,4 @@
+# Baseline: obstacle static at latest measurement, distance constraints.
+name: mpc
+predictor: static
+constraint: distance

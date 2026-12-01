@@ -1,0 +1,28 @@
+# Settings shared by all methods (proposal section 4). Tune in pilot runs.
+control:
+  dt: 0.05              # control interval [s]
+  horizon: 20           # N (1 s horizon)
+  d_safe: 0.03          # clearance margin [m]
+  q_margin: 0.05        # stay this far inside the URDF joint limits [rad]
+  max_iter: 100         # IPOPT solver budget (same for all methods)
+  max_cpu_time: 1.0     # [s]
+  weights:
+    ee_position: 1.0
+    joint_velocity: 0.01
+    terminal: 10.0
+
+sim:
+  physics_dt: 0.005     # smaller than control dt, to catch contacts between updates
+
+obstacle:
+  radius: 0.08          # known obstacle radius [m]
+
+task:
+  q_init: [0.0, -0.785, 0.0, -2.356, 0.0, 1.571, 0.785]   # Franka "ready" pose
+  goals:                # end-effector goals visited in order [m]
+    - [0.5, 0.3, 0.4]
+    - [0.5, -0.3, 0.4]
+    - [0.4, 0.0, 0.6]
+    - [0.6, 0.2, 0.3]
+  goal_tolerance: 0.02  # [m]
+  max_time: 15.0        # trial timeout [s]

@@ -1,0 +1,5 @@
+# Ablation: obstacle static at latest measurement, discrete-time CBF constraints.
+name: mpc_cbf
+predictor: static
+constraint: dcbf
+gamma: 0.2

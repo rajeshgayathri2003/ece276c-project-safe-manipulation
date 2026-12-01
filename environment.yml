@@ -1,0 +1,12 @@
+# Create:  conda env create -f environment.yml && conda activate safe-manip
+# Update:  conda env update -f environment.yml --prune
+name: safe-manip
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11        # CBFKit requires 3.10-3.12
+  - pip
+  - git                # needed to install CBFKit from GitHub
+  - pip:
+      - -r requirements.txt
+      - -e .

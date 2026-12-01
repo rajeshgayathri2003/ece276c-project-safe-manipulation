@@ -1,0 +1,6 @@
+# Proposed: Kalman prediction + uncertainty inflation, discrete-time CBF constraints.
+name: mpc_kalman_cbf
+predictor: kalman
+constraint: dcbf
+beta: 1.0
+gamma: 0.2

@@ -1,0 +1,13 @@
+# Obstacle changes direction and speed mid-crossing (tests model mismatch).
+name: maneuvering
+trajectory:
+  type: maneuvering
+  center: [0.5, 0.0, 0.4]
+  direction: [0.0, 1.0, 0.0]
+  t_center: 1.0
+  t_switch: 0.8               # maneuver time [s]
+  new_direction: [-1.0, 0.0, 0.0]   # turns toward the robot base
+  speed_factor: 1.5           # speeds up by this factor after the turn
+speeds: [0.2, 0.4, 0.6]
+noise_std: [0.0, 0.01, 0.03]
+seeds: [0, 1, 2, 3, 4]

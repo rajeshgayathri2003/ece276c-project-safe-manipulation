@@ -1,0 +1,5 @@
+# Ablation: Kalman prediction + uncertainty inflation, distance constraints.
+name: mpc_kalman
+predictor: kalman
+constraint: distance
+beta: 1.0
