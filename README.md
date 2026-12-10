@@ -10,7 +10,7 @@ constraints. See [docs/Project_Proposal.pdf](docs/Project_Proposal.pdf).
 ```
 src/safe_manipulation/
   robot/        Panda FK + joint limits (from PyBullet's URDF), bounding spheres
-  estimation/   obstacle predictors (static done; Kalman to do)
+  estimation/   static and constant-velocity Kalman obstacle predictors
   control/      shared MPC (CasADi + IPOPT), distance and discrete-time CBF constraints
   sim/          PyBullet Panda environment, scripted obstacle paths, measurement noise
   evaluation/   trial runner and metrics
@@ -60,9 +60,13 @@ The methods share the same [MPC](src/safe_manipulation/control/mpc.py). The
 initial clearance is nonnegative and the MPC plan is feasible. Set `gamma`
 in the method config to a value in `(0, 1]`.
 
-The two static-predictor methods are runnable. Both Kalman methods await an
-[obstacle predictor](src/safe_manipulation/estimation/predictors.py) that supplies
-predicted centers and inflated radii, registered in [methods.py](src/safe_manipulation/methods.py).
+The [Kalman predictor](src/safe_manipulation/estimation/kalman.py) estimates
+position and velocity from position measurements. It propagates the position
+covariance across the horizon and increases each obstacle radius by
+`beta * sqrt(largest eigenvalue of position covariance)`. Both Kalman methods
+use the same filter settings. The assumed measurement standard deviation is
+1 cm across the experimental noise levels, the acceleration noise density is
+0.16 m²/s³, and the initial velocity standard deviation is 0.5 m/s.
 
 ## Running
 

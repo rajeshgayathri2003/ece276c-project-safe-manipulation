@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from .control.constraints import CollisionConstraint, DiscreteCBFConstraint, DistanceConstraint
 from .control.mpc import MPC, MPCConfig
+from .estimation.kalman import KalmanPredictor
 from .estimation.predictors import ObstaclePredictor, StaticPredictor
 from .robot.bounding_spheres import BoundingSpheres
 from .robot.panda_kinematics import PandaKinematics
@@ -23,7 +24,9 @@ def build_predictor(method_cfg: dict, obstacle_radius: float) -> ObstaclePredict
     if kind == "static":
         return StaticPredictor(obstacle_radius)
     if kind == "kalman":
-        raise NotImplementedError("KalmanPredictor is not implemented yet (estimation/kalman.py)")
+        return KalmanPredictor(
+            obstacle_radius, beta=method_cfg["beta"], **method_cfg.get("kalman", {}),
+        )
     raise ValueError(f"unknown predictor {kind!r}")
 
 

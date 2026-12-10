@@ -5,7 +5,7 @@ center o_hat_k (N+1, 3) and the (possibly inflated) radius r_hat_k (N+1,).
 The MPC only sees this output, so predictors can be swapped freely.
 
 - StaticPredictor (baseline): o_hat_k = latest measurement, r_hat_k = r_o.
-- KalmanPredictor (to do, see kalman.py): constant-velocity prediction with
+- KalmanPredictor (see kalman.py): constant-velocity prediction with
   r_hat_k = r_o + beta * sqrt(lambda_max(Sigma_k|t)).
 """
 
