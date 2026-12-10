@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from run_sweep import PRIMARY, ROOT, load_config
+from run_sweep import PRIMARY, ROOT, git_output, load_config
 from safe_manipulation.evaluation.artifacts import save_trial, trial_path, write_json
 from safe_manipulation.evaluation.metrics import summarize
 from safe_manipulation.evaluation.runner import run_trial
@@ -67,20 +67,23 @@ def main():
     parser.add_argument("--speed", type=float, action="append")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.out.exists() and any(args.out.iterdir()):
+        parser.error("witness output directory must be empty")
     base = load_config(ROOT / "configs/base.yaml")
     method = load_config(ROOT / "configs/methods/mpc.yaml")
     _, controller = build_controller(base, method)
     scenario_paths = args.scenario or [ROOT / f"configs/scenarios/{name}.yaml" for name in PRIMARY]
+    scenarios = [load_config(path) for path in scenario_paths]
+    source = {"git_sha": git_output("rev-parse", "HEAD"), "git_status": git_output("status", "--porcelain")}
     radius = base["obstacle"]["radius"]
     witnesses = []
-    for scenario_path in scenario_paths:
-        scenario = load_config(scenario_path)
+    for scenario in scenarios:
         for speed in args.speed or scenario["speeds"]:
             traj = make_trajectory(scenario["trajectory"], speed)
             predictor = ExactForecast(traj, radius)
             trial = run_trial(base, method, scenario, speed, 0.0, 0, controller=(predictor, controller))
             arrays = trial.arrays()
-            metadata = {**trial.meta, "method": "exact_forecast", "forecast": "scripted future",
+            metadata = {**trial.meta, **source, "method": "exact_forecast", "forecast": "scripted future",
                         **verify_replay(base, controller, traj, arrays)}
             summary = summarize(arrays, metadata)
             passed = (
@@ -98,7 +101,9 @@ def main():
                 f'goals={summary["goals_reached"]}/{summary["n_goals"]}',
                 flush=True,
             )
-    write_json(args.out / "witnesses.json", {"trials": witnesses})
+    write_json(args.out / "witnesses.json", {
+        **source, "base": base, "scenarios": scenarios, "speed_override": args.speed, "trials": witnesses,
+    })
     if not all(result["witness_found"] for result in witnesses):
         raise SystemExit("An exact-forecast replay did not find a witness for every selected path.")
 
