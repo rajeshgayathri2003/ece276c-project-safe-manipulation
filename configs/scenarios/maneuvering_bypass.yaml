@@ -1,0 +1,13 @@
+# Cross the reaching workspace, then turn away from the Panda base.
+name: maneuvering_bypass
+trajectory:
+  type: maneuvering
+  center: [0.5, 0.0, 0.4]
+  direction: [0.0, 1.0, 0.0]
+  t_center: 1.0
+  t_switch: 0.8
+  new_direction: [0.5, 1.0, 0.0]
+  speed_factor: 1.5
+speeds: [0.2, 0.4, 0.6]
+noise_std: [0.0, 0.01, 0.03]
+seeds: [0, 1, 2, 3, 4]
