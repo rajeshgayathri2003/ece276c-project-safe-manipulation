@@ -173,11 +173,18 @@ def main():
     write_rows(args.out / "summary.csv", rows)
     write_rows(args.out / "by_speed_and_noise.csv", cells)
     write_rows(args.out / "all_trials.csv", trials)
-    counts = ", ".join(f'{SCENARIO_LABELS.get(name, name)} {sum(key[0] == name for key in conditions)} trials per method'
-                       for name in scenarios)
+    sample_counts = {name: sum(key[0] == name for key in conditions) for name in scenarios}
+    counts = ", ".join(
+        f'{SCENARIO_LABELS.get(name, name)} — {count} {"trial" if count == 1 else "trials"} per method'
+        for name, count in sample_counts.items()
+    )
+    clearance_label = (
+        "Minimum true clearance (cm)" if max(sample_counts.values()) == 1
+        else "5th percentile of minimum true clearance (cm)"
+    )
     save_panels(args.out, rows, "safety", "Collision, clearance and task completion", (
         ("collision_trials", "Trials with contact (%)", "trials"),
-        ("p05_clearance_cm", "5th percentile of minimum true clearance (cm)", None, 0),
+        ("p05_clearance_cm", clearance_label, None, 0),
         ("completed_trials", "Trials completing all goals (%)", "trials"),
         ("median_completion_s", "Median completion time, successful trials (s)"),
     ), counts)
