@@ -87,6 +87,30 @@ python scripts/check_sphere_coverage.py                  # sphere coverage repor
 
 Each run writes `results/<method>/<scenario>_v<speed>_n<noise>_s<seed>.{npz,json}`.
 
+## Frozen MPC parameters
+
+The evaluated methods use [the shared config](configs/base.yaml) and
+[the same MPC implementation](src/safe_manipulation/control/mpc.py).
+
+| Setting | Evaluated value |
+| --- | --- |
+| Control interval and prediction horizon | 50 ms, 20 steps (1 s) |
+| Physics integration | 5 ms, 10 substeps per control interval |
+| Robot–obstacle margin and obstacle radius | 3 cm and 8 cm |
+| Joint position margin and velocity bounds | 0.05 rad inside the URDF position limits for planned states, URDF velocity limits |
+| Running position, velocity effort, and terminal position weights | 1.0, 0.01, 10.0 |
+| IPOPT iteration and CPU-time limits | 100 iterations and 1.0 s per solve |
+| Task goal tolerance and trial timeout | 2 cm and 15 s |
+| CBF decay parameter and Kalman inflation multiplier | `gamma=0.2` in both CBF methods, `beta=1.0` in both Kalman methods |
+
+The measured joint position `q_0` initializes the optimization. The
+position bounds apply to `q_1` through `q_N`. The distance constraint starts
+at `k=1`, and the CBF uses the transition from `k=0`. After a successful solve, the
+controller shifts the state and velocity guesses and reuses IPOPT's
+multipliers. It clears the warm start at trial start and after a failed
+solve. The 50 ms deadline metric uses measured wall time. The separate
+1.0 s CPU-time cap is an optimizer setting.
+
 ## Reproduce the four-method evaluation
 
 The primary comparison pairs all four methods on the constant-velocity and

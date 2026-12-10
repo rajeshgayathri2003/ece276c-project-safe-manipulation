@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Kalman-predicted, discrete-time CBF MPC for a Franka Panda (ECE 276C)"
 requires-python = ">=3.10"
 dependencies = [
+    "casadi>=3.6.4,<4",
     "numpy",
     "jax",
     "pybullet",
