@@ -11,7 +11,7 @@ the MPC itself does not change.
 
 from __future__ import annotations
 
-from .control.constraints import CollisionConstraint, DistanceConstraint
+from .control.constraints import CollisionConstraint, DiscreteCBFConstraint, DistanceConstraint
 from .control.mpc import MPC, MPCConfig
 from .estimation.predictors import ObstaclePredictor, StaticPredictor
 from .robot.bounding_spheres import BoundingSpheres
@@ -32,7 +32,7 @@ def build_constraint(method_cfg: dict) -> CollisionConstraint:
     if kind == "distance":
         return DistanceConstraint()
     if kind == "dcbf":
-        raise NotImplementedError("DiscreteCBFConstraint is not implemented yet (control/constraints.py)")
+        return DiscreteCBFConstraint(gamma=method_cfg["gamma"])
     raise ValueError(f"unknown constraint {kind!r}")
 
 

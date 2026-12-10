@@ -11,7 +11,7 @@ constraints. See [docs/Project_Proposal.pdf](docs/Project_Proposal.pdf).
 src/safe_manipulation/
   robot/        Panda FK + joint limits (from PyBullet's URDF), bounding spheres
   estimation/   obstacle predictors (static done; Kalman to do)
-  control/      shared MPC (CasADi + IPOPT) and collision constraints (distance done; DCBF to do)
+  control/      shared MPC (CasADi + IPOPT), distance and discrete-time CBF constraints
   sim/          PyBullet Panda environment, scripted obstacle paths, measurement noise
   evaluation/   trial runner and metrics
   methods.py    builds (predictor, MPC) from a method config
@@ -53,23 +53,30 @@ noisy obstacle measurement
                          u_0 ─► PyBullet
 ```
 
-The MPC ([control/mpc.py](src/safe_manipulation/control/mpc.py)) never changes between
-methods. To add one:
+The methods share the same [MPC](src/safe_manipulation/control/mpc.py). The
+[discrete-time CBF](src/safe_manipulation/control/constraints.py) applies
+`h[k+1] >= (1 - gamma) * h[k]` to each sphere, starting at the measured state
+(`k=0`). The condition preserves nonnegative predicted clearance when the
+initial clearance is nonnegative and the MPC plan is feasible. Set `gamma`
+in the method config to a value in `(0, 1]`.
 
-- **Kalman:** subclass `ObstaclePredictor` in
-  [estimation/predictors.py](src/safe_manipulation/estimation/predictors.py) (return inflated
-  radii from `predict`).
-- **DCBF:** subclass `CollisionConstraint` in
-  [control/constraints.py](src/safe_manipulation/control/constraints.py) (return
-  `H[:, 1:] - (1 - gamma) * H[:, :-1]`).
-- Register it in [methods.py](src/safe_manipulation/methods.py).
+The two static-predictor methods are runnable. Both Kalman methods await an
+[obstacle predictor](src/safe_manipulation/estimation/predictors.py) that supplies
+predicted centers and inflated radii, registered in [methods.py](src/safe_manipulation/methods.py).
 
 ## Running
 
+Use [`maneuvering_bypass.yaml`](configs/scenarios/maneuvering_bypass.yaml) to
+compare avoidance on a path that turns away from the base. The bypass was
+verified in PyBullet at 0.4 m/s with an exact obstacle forecast.
+[`maneuvering.yaml`](configs/scenarios/maneuvering.yaml) turns toward the base
+and serves as the infeasible-path stress test at that speed.
+
 ```bash
 python scripts/run_experiment.py                         # baseline MPC, constant-velocity crossing
+python scripts/run_experiment.py --method configs/methods/mpc_cbf.yaml
 python scripts/run_experiment.py --gui --speed 0.4 --noise 0.01 \
-    --scenario configs/scenarios/maneuvering.yaml        # watch it in the PyBullet viewer
+    --scenario configs/scenarios/maneuvering_bypass.yaml # watch it in the PyBullet viewer
 python -m pytest                                         # FK vs PyBullet, sphere coverage, MPC
 python scripts/check_sphere_coverage.py                  # sphere coverage report (--fit to refit)
 ```

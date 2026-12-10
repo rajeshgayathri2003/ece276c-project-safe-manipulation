@@ -9,7 +9,7 @@ expressions g that must be >= 0. h_{i,0} depends only on the measured state
 (q_0 is a parameter), so a constraint may use it but cannot change it.
 
 - DistanceConstraint (baseline): h_{i,k} >= 0 for k = 1..N.
-- DiscreteCBFConstraint (to do): h_{i,k+1} - (1 - gamma) h_{i,k} >= 0 for k = 0..N-1.
+- DiscreteCBFConstraint: h_{i,k+1} - (1 - gamma) h_{i,k} >= 0 for k = 0..N-1.
 """
 
 from __future__ import annotations
@@ -45,3 +45,22 @@ class DistanceConstraint(CollisionConstraint):
 
     def build(self, H):
         return ca.vec(H[:, 1:])
+
+
+class DiscreteCBFConstraint(CollisionConstraint):
+    """Limit the decrease in clearance, starting at the measured state.
+
+    Nonnegative initial clearance remains nonnegative along a feasible plan.
+    A plan starting at negative clearance can satisfy the constraint while
+    still being inside the prescribed margin.
+    """
+
+    name = "dcbf"
+
+    def __init__(self, gamma: float):
+        if not 0.0 < gamma <= 1.0:
+            raise ValueError("gamma must be in (0, 1]")
+        self.gamma = gamma
+
+    def build(self, H):
+        return ca.vec(H[:, 1:] - (1.0 - self.gamma) * H[:, :-1])
