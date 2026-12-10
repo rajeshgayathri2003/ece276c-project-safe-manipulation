@@ -87,6 +87,60 @@ python scripts/check_sphere_coverage.py                  # sphere coverage repor
 
 Each run writes `results/<method>/<scenario>_v<speed>_n<noise>_s<seed>.{npz,json}`.
 
+## Reproduce the four-method evaluation
+
+The primary comparison pairs all four methods on the constant-velocity and
+maneuvering-bypass paths at 0.2, 0.4 and 0.6 m/s, measurement noise of 0, 1
+and 3 cm, and seeds 0 through 4. The inward turn is a separate 0.4 m/s,
+1 cm, seed 0 stress case. Run from the repository root.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_scenarios.py --out results/witnesses
+python scripts/run_sweep.py --out results/primary
+python scripts/run_sweep.py --scenario configs/scenarios/maneuvering.yaml \
+    --speed 0.4 --noise 0.01 --seed 0 --out results/stress
+python scripts/plot_results.py --input results/primary --out results/figures
+python scripts/plot_results.py --input results/stress --out results/stress_figures
+```
+
+The sweep saves one NPZ trajectory and JSON summary per trial plus a CSV and
+manifest with the resolved configs, source commit and runtime. To resume
+an interrupted sweep, repeat the command with `--resume` in the same
+checkout and environment. Trials can run in separate output directories by
+scenario and speed using `--scenario` and `--speed`. Pass the directories
+to `plot_results.py --input` together to validate and aggregate the full
+set. Time comparisons should use the same CPU assignment for all four
+methods within a condition.
+
+The exact-forecast script finds feasible witnesses before benchmarking. The
+benchmark controllers receive sampled noisy positions. The controller
+builds the nonlinear program directly in CasADi and solves it with IPOPT,
+including the discrete-time barrier as a CasADi constraint. CBFKit is a
+setup dependency, and its JAX barrier utilities are outside the runtime
+path. PyBullet uses a 5 ms physics step. The obstacle is scripted and
+geometric queries measure true clearance and contact during each 50 ms
+control interval, with contact response disabled.
+
+On a failed solve the runner commands zero joint velocity and continues the
+trial. On a successful but late solve it applies the first command and logs
+a deadline miss. This is a simulation comparison with measured solve
+latency. Predicted barrier feasibility depends on the initial margin,
+the forecast and continued feasibility.
+
+### Labeled PyBullet replays
+
+Install the `replay` extra if FFmpeg is unavailable. The replay checks
+the saved joint states and minimum clearance by reapplying the original
+commands, then exports a four-panel MP4 and a PNG from the closest interval.
+
+```bash
+python -m pip install -e '.[replay]'
+python scripts/replay_results.py --input results/primary \
+    --scenario maneuvering_bypass --speed 0.4 --noise 0.01 --seed 0 \
+    --out results/replays/maneuvering_bypass.mp4
+```
+
 ## Setup
 
 Requires Python 3.10–3.12 (CBFKit does not support 3.13+). We use 3.11.
